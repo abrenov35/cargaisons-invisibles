@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Les Cargaisons Invisibles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --text: #1a1a1a;
+      --muted: #777;
+      --bg: #f7f5f1;
+      --accent: #162D49;
+      --deep: #0d1e30;
+      --border: rgba(22,45,73,.10);
+      --max: 660px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      line-height: 1.9;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: var(--accent);
+      width: 0%;
+      z-index: 200;
+      transition: width .1s;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+    }
+
+    .site-title {
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 4px;
+    }
+    .menu-btn span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--accent);
+      transition: .25s;
+    }
+    .menu-btn.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .menu-btn.open span:nth-child(2) { opacity: 0; }
+    .menu-btn.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* ── SOMMAIRE ── */
+    .sommaire {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--bg);
+      padding: 90px 24px 40px;
+      overflow-y: auto;
+    }
+    .sommaire.open { display: block; }
+
+    .sommaire-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .sommaire nav { max-width: var(--max); margin: 0 auto; }
+
+    .sommaire a {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 21px;
+      font-weight: 400;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+      transition: color .2s;
+    }
+    .sommaire a:hover { color: var(--accent); }
+    .sommaire a .ch-num {
+      display: block;
+      font-family: 'Jost', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 120px 24px 100px;
+    }
+
+    /* ── COUVERTURE ── */
+    .cover {
+      min-height: 65vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 72px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 88px;
+    }
+
+    .cover-label {
+      font-family: 'Jost', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .cover h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(38px, 9vw, 68px);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--deep);
+      margin-bottom: 44px;
+    }
+
+    .cover-synopsis {
+      font-size: 18px;
+      font-style: italic;
+      color: #555;
+      line-height: 1.95;
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+    .cover-synopsis + .cover-synopsis { margin-top: 1.4em; }
+
+    /* ── CHAPITRES ── */
+    .chapter {
+      margin-bottom: 88px;
+      padding-bottom: 88px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chapter:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .chapter-header { margin-bottom: 40px; }
+
+    .chapter-num {
+      font-family: 'Jost', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: .45;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .chapter h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--deep);
+    }
+
+    .chapter p {
+      margin-bottom: 1.6em;
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+    .chapter p:last-child { margin-bottom: 0; }
+
+    /* Nom des cargaisons */
+    .cargaison {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    @media (max-width: 600px) {
+      body { font-size: 18px; }
+      main { padding: 100px 20px 70px; }
+      header { padding: 12px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<header>
+  <span class="site-title">Les Cargaisons Invisibles</span>
+  <button class="menu-btn" id="menuBtn" aria-label="Sommaire">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="sommaire" id="sommaire">
+  <p class="sommaire-label">Sommaire</p>
+  <nav>
+    <a href="#cover" onclick="closeSommaire()">
+      <span class="ch-num">Œuvre</span>
+      Les Cargaisons Invisibles
+    </a>
+    <a href="#prologue" onclick="closeSommaire()">
+      <span class="ch-num">Prologue</span>
+      En mer ouverte
+    </a>
+    <a href="#ch1" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre I</span>
+      La Cale
+    </a>
+    <a href="#ch2" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre II</span>
+      La Barre
+    </a>
+    <a href="#ch3" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre III</span>
+      La Vigie
+    </a>
+    <a href="#ch4" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre IV</span>
+      Le Pont
+    </a>
+    <a href="#ch5" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre V</span>
+      La Salle des Cartes
+    </a>
+    <a href="#ch6" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre VI</span>
+      La Cabine
+    </a>
+    <a href="#ch7" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre VII</span>
+      Le Port de Délestage
+    </a>
+    <a href="#ch8" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre VIII</span>
+      La Coque
+    </a>
+    <a href="#ch9" onclick="closeSommaire()">
+      <span class="ch-num">Chapitre IX</span>
+      Le Large
+    </a>
+    <a href="#epilogue" onclick="closeSommaire()">
+      <span class="ch-num">Épilogue</span>
+      L'Horizon
+    </a>
+  </nav>
+</div>
+
+<main>
+
+  <!-- COUVERTURE -->
+  <section class="cover" id="cover">
+    <p class="cover-label">Younès Belgnaoui</p>
+    <h1>Les Cargaisons<br>Invisibles</h1>
+    <p class="cover-synopsis">Nous passons une partie de notre vie à charger notre navire. Une inquiétude pour demain. Un problème qui ne nous appartient pas. Une responsabilité que personne ne nous a confiée. Une peur que nous gardons à bord par précaution. Au début, rien ne semble peser.</p>
+    <p class="cover-synopsis">Puis les années passent. Et un jour, au milieu d'une mer calme, nous nous demandons pourquoi la traversée est devenue si difficile. À travers le regard d'un capitaine et de son équipage, <em>Les Cargaisons Invisibles</em> raconte ces poids que nous transportons sans les voir. Ceux que nous avons embarqués par habitude. Par loyauté. Par amour. Ou simplement parce que nous avons oublié qu'il était possible de les laisser au port.</p>
+  </section>
+
+  <!-- PROLOGUE -->
+  <section class="chapter" id="prologue">
+    <div class="chapter-header">
+      <span class="chapter-num">Prologue</span>
+      <h2>En mer ouverte</h2>
+    </div>
+
+    <p>Le navire avance. Depuis des années, il suit les mêmes routes. Il a traversé des mers calmes, des tempêtes, des brouillards épais et des journées si limpides que l'horizon semblait infini. C'est un bon navire. La coque est solide. Les voiles tiennent encore bien le vent. L'équipage connaît son métier. À première vue, rien ne devrait poser problème.</p>
+
+    <p>Pourtant, depuis quelque temps, le capitaine remarque quelque chose. Le navire semble plus lourd. Pas au point d'inquiéter l'équipage. Pas au point d'alerter les ports. Juste assez pour qu'un homme qui le connaît depuis longtemps le ressente. La barre répond avec un léger retard. Les manœuvres demandent davantage d'efforts. Et certaines nuits, lorsque tout est calme, le capitaine a l'impression que le navire s'enfonce un peu plus profondément dans l'eau qu'autrefois.</p>
+
+    <p>Il vérifie les voiles. Les cordages. Les instruments. Tout est en ordre. Alors d'où vient ce poids ? Une nuit, alors que la mer est lisse comme un miroir, il décide de chercher. Non pas sur l'horizon. Non pas dans les nuages. Mais à l'intérieur même de son navire. C'est ainsi que commence cette histoire.</p>
+  </section>
+
+  <!-- CHAPITRE 1 -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre I</span>
+      <h2>La Cale</h2>
+    </div>
+
+    <p>La cale est un endroit que l'on visite peu. On y descend pour ranger. Pour stocker. Pour oublier jusqu'au moment où l'on a besoin de ce qui s'y trouve. Le lendemain matin, le capitaine prend une lanterne et descend l'échelle. Au début, rien ne paraît inhabituel. Des caisses. Des barils. Des cordages de rechange.</p>
+
+    <p>Puis il remarque quelque chose. Certaines caisses ne figurent sur aucun registre. Il ne se souvient pas de les avoir embarquées. Personne dans l'équipage ne semble les avoir vues non plus. Intrigué, il approche sa lanterne. Sur la première caisse est inscrit : <span class="cargaison">Tempête de demain.</span> Sur une autre : <span class="cargaison">Affaires des autres.</span> Plus loin : <span class="cargaison">Et si…</span></p>
+
+    <p>Le capitaine fronce les sourcils. Ces noms n'ont rien à faire dans une cale. Et pourtant les caisses sont bien là. Nombreuses. Empilées les unes sur les autres. Comme si elles voyageaient avec lui depuis toujours. Pour la première fois, il se demande si le poids du navire ne vient pas de là.</p>
+  </section>
+
+  <!-- CHAPITRE 2 -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre II</span>
+      <h2>La Barre</h2>
+    </div>
+
+    <p>Depuis aussi longtemps qu'il s'en souvienne, le capitaine tient la barre. Même lorsque la mer est calme. Même lorsque l'équipage est expérimenté. Même lorsqu'il pourrait se reposer. Un après-midi, un jeune matelot lui propose de prendre sa place. Le capitaine accepte. Enfin, presque. Il recule de quelques pas. Observe. Attend. Puis revient discrètement près du gouvernail.</p>
+
+    <p>Pas parce qu'il ne fait pas confiance au matelot. Parce qu'il a oublié comment ne pas surveiller. Il s'aperçoit alors que tenir la barre est devenu plus qu'une fonction. C'est devenu une habitude. Peut-être même une manière de croire que rien de mauvais ne peut arriver tant qu'il garde les mains près du gouvernail. Mais la mer ne fonctionne pas ainsi. Elle ne demande la permission à personne.</p>
+  </section>
+
+  <!-- CHAPITRE 3 -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre III</span>
+      <h2>La Vigie</h2>
+    </div>
+
+    <p>Tout en haut du grand mât se trouve la vigie. Son rôle est simple : observer l'horizon. Détecter les récifs. Les navires. Les changements de temps. Mais certains jours, la vigie semble voir davantage que ce qui existe. Elle observe les tempêtes qui pourraient arriver. Les dangers qui pourraient apparaître. Les accidents qui pourraient se produire.</p>
+
+    <p>Le capitaine connaît bien cet endroit. Car une partie de lui y habite depuis longtemps. Toujours à surveiller. Toujours à prévoir. Toujours à imaginer ce qui pourrait mal tourner. Le problème n'est pas que les tempêtes existent. Le problème est de passer sa vie à regarder celles qui ne sont pas encore nées.</p>
+  </section>
+
+  <!-- CHAPITRE 4 -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre IV</span>
+      <h2>Le Pont</h2>
+    </div>
+
+    <p>Sur le pont, tout paraît simple. L'équipage travaille. Les marins plaisantent. Les voiles claquent doucement dans le vent. Le capitaine salue chacun avec le même calme. Personne ne remarque le poids du navire. Personne ne remarque le poids du capitaine.</p>
+
+    <p>Les gens voient souvent le pont. Rarement la cale. Ils voient les gestes. Pas ce qui les précède. Ils voient la solidité. Pas l'effort nécessaire pour la maintenir. Le capitaine comprend alors une chose. À force de vouloir rassurer tout le monde, il n'a jamais pris le temps de regarder ce qu'il transportait lui-même.</p>
+  </section>
+
+  <!-- CHAPITRE 5 -->
+  <section class="chapter" id="ch5">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre V</span>
+      <h2>La Salle des Cartes</h2>
+    </div>
+
+    <p>La nuit, il se rend dans la salle des cartes. Les routes sont déjà tracées. Les calculs déjà faits. Pourtant il recommence. Il vérifie. Puis revérifie. Puis recommence encore. Les mêmes cartes. Les mêmes routes. Les mêmes hypothèses. Pendant des heures.</p>
+
+    <p>Un soir, il réalise qu'il ne cherche plus une route. Il cherche une certitude. Et la mer ne fournit jamais ce genre de chose. Dans un coin de la cale repose la caisse appelée <span class="cargaison">Et si…</span> Le capitaine comprend enfin pourquoi elle est si lourde. Elle ne contient rien. Seulement des possibilités. Et les possibilités n'ont pas de fond.</p>
+  </section>
+
+  <!-- CHAPITRE 6 -->
+  <section class="chapter" id="ch6">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre VI</span>
+      <h2>La Cabine</h2>
+    </div>
+
+    <p>C'est dans sa cabine que le capitaine entend le mieux les cargaisons. Pas avec ses oreilles. Avec son esprit. La nuit venue, les caisses semblent s'ouvrir toutes seules. <span class="cargaison">Tempête de demain.</span> <span class="cargaison">Affaires des autres.</span> <span class="cargaison">Et si…</span> Leurs voix ne parlent pas fort. Mais elles parlent longtemps.</p>
+
+    <p>Le capitaine comprend alors quelque chose. Les cargaisons qu'il transporte le jour continuent souvent leur voyage pendant la nuit. Et c'est peut-être pour cela que certaines nuits paraissent plus longues que les autres.</p>
+  </section>
+
+  <!-- CHAPITRE 7 -->
+  <section class="chapter" id="ch7">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre VII</span>
+      <h2>Le Port de Délestage</h2>
+    </div>
+
+    <p>Quelques jours plus tard, le navire atteint un petit port. Rien d'important sur les cartes. Juste une escale ordinaire. Le capitaine descend dans la cale. Il choisit une caisse. Pas la plus lourde. Pas la plus ancienne. Simplement celle dont il est certain qu'elle ne lui appartient pas. <span class="cargaison">Affaires des autres.</span></p>
+
+    <p>Il la porte jusqu'au quai. Il hésite. Longtemps. Puis il la dépose. Rien d'extraordinaire ne se produit. La mer ne change pas. Le vent ne change pas. Le navire ne bondit pas en avant. Mais quelque chose en lui devient plus léger. Comme si ses épaules avaient compris avant son esprit.</p>
+  </section>
+
+  <!-- CHAPITRE 8 -->
+  <section class="chapter" id="ch8">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre VIII</span>
+      <h2>La Coque</h2>
+    </div>
+
+    <p>Les jours passent. Le navire n'est pas transformé. Mais il réagit différemment. Le capitaine le sent dans les virages. Dans les manœuvres. Dans les changements de cap. Le poids a laissé des traces. Comme les années laissent des marques sur une coque. On ne traverse pas des océans sans être modifié.</p>
+
+    <p>Mais les traces ne sont pas forcément des blessures. Certaines deviennent des enseignements. Le capitaine cesse de regarder son navire comme un outil. Il commence à le regarder comme un compagnon de voyage.</p>
+  </section>
+
+  <!-- CHAPITRE 9 -->
+  <section class="chapter" id="ch9">
+    <div class="chapter-header">
+      <span class="chapter-num">Chapitre IX</span>
+      <h2>Le Large</h2>
+    </div>
+
+    <p>À mesure que la traversée continue, les nouvelles caisses deviennent plus faciles à reconnaître. Elles apparaissent toujours. Les tempêtes possibles. Les problèmes des autres. Les inquiétudes futures. Rien n'a disparu. La différence est ailleurs.</p>
+
+    <p>Entre l'apparition d'une caisse et le moment de la charger, un espace existe désormais. Une pause. Une question. <em>Est-ce vraiment à moi de transporter cela ?</em> Le capitaine ne trouve pas toujours la bonne réponse. Mais il pense enfin à poser la question. Et cela change déjà beaucoup de choses.</p>
+  </section>
+
+  <!-- ÉPILOGUE -->
+  <section class="chapter" id="epilogue">
+    <div class="chapter-header">
+      <span class="chapter-num">Épilogue</span>
+      <h2>L'Horizon</h2>
+    </div>
+
+    <p>Un soir, le capitaine laisse un matelot tenir la barre. Il s'installe à l'avant du navire. Face à l'horizon. Le soleil descend lentement vers la mer. Le navire avance. Toujours le même. Et pourtant différent.</p>
+
+    <p>Toutes les cargaisons n'ont pas disparu. Certaines voyageront toujours avec lui. Elles font partie de sa mission. De ses choix. De sa vie. Mais d'autres ont été déposées. Et d'autres encore ne monteront jamais à bord.</p>
+
+    <p>Le capitaine regarde l'horizon longtemps. La mer n'est pas devenue plus simple. Le voyage n'est pas devenu plus court. Mais le navire transporte enfin ce qui lui appartient. Et cela suffit pour naviguer autrement.</p>
+  </section>
+
+</main>
+
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const sommaire = document.getElementById('sommaire');
+
+  menuBtn.addEventListener('click', () => {
+    const open = sommaire.classList.toggle('open');
+    menuBtn.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+
+  function closeSommaire() {
+    sommaire.classList.remove('open');
+    menuBtn.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    progress.style.width = pct + '%';
+  }, { passive: true });
+</script>
+</body>
+</html>
